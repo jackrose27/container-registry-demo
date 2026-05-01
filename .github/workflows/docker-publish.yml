@@ -19,19 +19,27 @@ jobs:
         packages: write
 
     steps:
-        - name: Checkout repo
-        uses: actions/checkout@v4
+    - name: Checkout repo
+      uses: actions/checkout@v4
 
-        - name: login to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-            registry: ${{ env.REGISTRY }}
-            username: ${{ github.actor }}
-            password: ${{ secrets.GITHUB_TOKEN }}
-        
-        - name: Extract the Docker metadata
-        uses: docker/build-push-action@v4
-        with:
-            images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+    - name: login to GitHub Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Extract the Docker metadata
+      uses: docker/metadata-action@v4
+      id: meta
+    
+      with:
+            images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+            tags: value=latest
 
-            
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v6    
+      with:
+            context: .
+            push: true
+            tags: ${{ steps.meta.outputs.tags }}
